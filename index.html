@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aplikasi DOA-DOA PENDEK — 30 Doa</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#89f7fe,#66a6ff);color:#0b1320;}
+header{display:flex;align-items:center;gap:14px;padding:18px 20px;background:linear-gradient(90deg,#1d2671,#c33764);color:#fff}
+header img{width:72px;height:72px;border-radius:12px;object-fit:cover}
+header .title{font-size:20px;font-weight:700}
+.container{max-width:1100px;margin:18px auto;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.card{background:#fff;padding:16px;border-radius:12px;box-shadow:0 8px 18px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;transition:.15s}
+.card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,0.25)}
+.card.active{background:#c33764;color:#fff;}
+.doa-screen{display:none;flex-direction:column;align-items:center;justify-content:center;height:100vh;width:100vw;position:fixed;inset:0;background:linear-gradient(135deg,#ffecd2,#fcb69f);padding:20px;overflow:auto;text-align:center;}
+.doa-title{font-size:22px;font-weight:700;color:#112d4e;margin-bottom:12px}
+.arab{font-size:28px;color:#102a43;margin:10px 0;line-height:1.5}
+.latin{font-style:italic;color:#334e68;margin:10px 0}
+.arti{margin:10px 0;color:#073b4c}
+.btn-back{margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:#e63946;color:#fff;font-weight:600;cursor:pointer}
+audio, video{margin-top:14px;width: 300px;  height: auto;   ;border-radius:12px;}
+.start-screen{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;padding:20px;background: linear-gradient(180deg,#0062C4,#A8DAE6);gap:12px;}
+.start-screen img{width:300px;height:300px;border-radius:50%;object-fit:cover}
+.start-btn{padding:14px 26px;border-radius:14px;border:0;background:#1d2671;color:#fff;font-weight:700;cursor:pointer;font-size:16px}
+@media(max-width:480px){.arab{font-size:20px}.doa-title{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="startScreen" class="start-screen">
+<img src="https://id-live-01.slatic.net/p/a8459a951eafe1eae211b1ed25d061b3.jpg" alt="Logo Utama">
+<h1>APLIKASI DO'A HARIAN</h1>
+
+<button class="start-btn" onclick="startApp()">Mulai</button>
+</div>
+
+<header id="mainHeader" style="display:none">
+<img src="https://id-live-01.slatic.net/p/a8459a951eafe1eae211b1ed25d061b3.jpg" alt="Logo Utama">
+<div class="title">30 DO'A HARIAN</div>
+</header>
+
+<main class="container" id="mainApp" style="display:none">
+<div class="grid" id="doaGrid"></div>
+</main>
+
+<div id="doaScreen" class="doa-screen" role="dialog" aria-modal="true" aria-hidden="true">
+<div class="doa-title" id="doaTitle"></div>
+<video id="doaVideo" controls style="display:none"></video>
+<button class="btn-back" onclick="closeDoa()">Kembali</button>
+</div>
+
+<script>
+const doaList=[
+{title:"Doa Sebelum Tidur",video:"doatidur.mp4"},
+{title:"Doa Bangun Tidur",video:"doabanguntidur1.mp4"},
+{title:"Doa Masuk Kamar Mandi/WC",video:"masukmandi.mp4"},
+{title:"Doa Keluar Kamar Mandi/WC",video:"keluarmandi.mp4"},
+{title:"Doa Sebelum Makan",video:"doasebelummakan4.mp4"},
+{title:"Doa Sesudah Makan",video:"doasesudahmakan5.mp4"},
+{title:"Doa Sebelum Minum",video:"sebelumminumm.mp4"},
+{title:"Doa Sesudah Minum",video:"doasesudahminum.mp4"},
+{title:"Doa Masuk Rumah",video:"masukrumah.mp4"},
+{title:"Doa Keluar Rumah",video:"keluarrumah.mp4"},
+{title:"Doa Masuk Masjid",video:"masukmasjidd.mp4"},
+{title:"Doa Keluar Masjid",video:"keluarmasjid.mp4"},
+{title:"Doa Sebelum Belajar",video:"doasebelumbelajar.mp4"},
+{title:"Doa Sesudah Belajar",video:"sesudahbelajar.mp4"},
+{title:"Doa Untuk Orang Tua",video:"doauntukkeduaorgtua.mp4"},
+{title:"Doa Sebelum Membaca Al-Qur'an",video:"doasebelummembacaalquran.mp4"},
+{title:"Doa Sesudah Membaca Al-Qur'an",video:"setelahmembacaalquran.mp4"},
+{title:"Doa Berangkat Sekolah/Kerja",video:"berangkatsekolah.mp4"},
+{title:"Doa Pulang Sekolah/Kerja",video:"doapulangsekolah.mp4"},
+{title:"Doa Ketika Sakit",video:"ketikasakit.mp4"},
+{title:"Doa Sebelum Tidur Anak",video:"doatidur.mp4"},
+{title:"Doa Untuk Keselamatan",video:"doakeselamatan.mp4"},
+{title:"Doa Saat Hujan",video:"ketikahujan.mp4"},
+{title:"Doa Saat Kilat dan Petir",video:"ketikaadapetir.mp4"},
+{title:"Doa Memohon Rezeki",video:"mohonrezeki.mp4"},
+{title:"Doa Memohon Ilmu",video:"ilmuygbermanfaat.mp4"},
+{title:"Doa Memohon Keberkahan",video:"doakeberkahan.mp4"},
+{title:"Doa Saat Tertimpa Kesulitan",video:"kenamusibah.mp4"},
+{title:"Doa Memohon Ampunan",video:"doaampunan3.mp4"},
+{title:"Doa Untuk Kedamaian",video:"doakedamaian.mp4"},
+];
+
+const doaGrid=document.getElementById('doaGrid');
+const doaScreen=document.getElementById('doaScreen');
+const doaTitle=document.getElementById('doaTitle');
+const doaVideo=document.getElementById('doaVideo');
+
+function startApp(){
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('mainHeader').style.display='flex';
+  document.getElementById('mainApp').style.display='block';
+  buildCards();
+}
+
+function buildCards(){
+  doaGrid.innerHTML='';
+  doaList.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.tabIndex=0;
+    div.setAttribute('role','button');
+    div.innerText=d.title;
+    div.onclick=()=>openDoa(i);
+    div.onkeydown=(e)=>{if(e.key==='Enter')openDoa(i);};
+    doaGrid.appendChild(div);
+  });
+}
+
+function openDoa(index){
+  const d=doaList[index];
+  doaTitle.innerText=d.title;{}
+  if(d.video){doaVideo.src=d.video;doaVideo.style.display='block';doaVideo.currentTime=0;try{doaVideo.load();}catch(e){}}else{doaVideo.style.display='none';doaVideo.src='';}
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  doaGrid.children[index].classList.add('active');
+  document.getElementById('mainHeader').style.display='none';
+  document.getElementById('mainApp').style.display='none';
+  doaScreen.style.display='flex';
+  doaScreen.setAttribute('aria-hidden','false');
+}
+
+function closeDoa(){
+  try{doaVideo.pause();doaVideo.src='';}catch(e){}
+  doaScreen.style.display='none';
+  doaScreen.setAttribute('aria-hidden','true');
+  document.getElementById('mainHeader').style.display='flex';
+  document.getElementById('mainApp').style.display='block';
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+}
+
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'){if(doaScreen.style.display==='flex')closeDoa();}});
+</script>
+</body>
+</html>
